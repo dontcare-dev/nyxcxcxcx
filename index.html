@@ -145,6 +145,24 @@
   .mp.err .mt{color:var(--muted)}
   @media(max-width:520px){.mp>img{width:72px;height:72px}}
 
+
+  .spotify-heading{display:flex;align-items:center;gap:10px}
+  .spotify-mark{width:38px;height:38px;object-fit:cover;border-radius:50%;box-shadow:0 0 18px rgba(20,135,255,.42)}
+  .spotify-now{display:flex;align-items:center;gap:16px;min-width:0}
+  .sp-cover{width:104px;height:104px;flex:none;object-fit:cover;border-radius:17px;background:rgba(255,255,255,.06);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .sp-info{min-width:0;flex:1}
+  .sp-live{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px;letter-spacing:.13em;font-weight:700;margin-bottom:7px}
+  .sp-live-dot{width:7px;height:7px;border-radius:50%;background:#777;box-shadow:0 0 0 3px rgba(255,255,255,.05)}
+  #spotifycard.is-playing .sp-live-dot{background:#1ed760;box-shadow:0 0 10px rgba(30,215,96,.8)}
+  .sp-title{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sp-artist{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+  .sp-progress{display:flex;align-items:center;gap:8px;margin-top:13px;color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
+  .sp-track{height:4px;flex:1;min-width:0;border-radius:9px;background:rgba(255,255,255,.16);overflow:hidden}
+  #spfill{display:block;width:0;height:100%;border-radius:9px;background:#1ed760;transition:width .8s linear}
+  .sp-open{display:inline-flex;gap:5px;align-items:center;margin-top:10px;color:#1ed760;text-decoration:none;font-size:12px;font-weight:650;transition:opacity .2s}
+  .sp-open:hover{opacity:.75}
+  @media(max-width:520px){.sp-cover{width:76px;height:76px}.spotify-now{gap:12px}.spotify-mark{width:34px;height:34px}}
+
   .wx{display:inline-flex;align-items:center;gap:7px;margin-top:6px;padding:5px 11px;border-radius:999px;font-size:12.5px;color:rgba(244,246,255,.92)}
   .wx .ic{width:17px;height:17px;fill:#bfe3ff;color:#ffd86b}
   .wx span{display:inline;margin:0;font-size:inherit;color:inherit}
@@ -243,6 +261,21 @@
           <input type="range" id="mvol" min="0" max="100" value="60" aria-label="volume">
           <a id="mopen" href="https://music.youtube.com/watch?v=MJoSyNdffGo" target="_blank" rel="noopener" aria-label="Open in YouTube Music"><svg class="ic" style="fill:#ff2a2a"><use href="#i-youtubemusic"/></svg></a>
         </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="spotifycard" class="card glass" data-refract style="animation-delay:.07s">
+    <h2 class="hic spotify-heading"><img class="spotify-mark" src="data:image/jpeg;base64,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" alt="Spotify"><span>Now Playing</span></h2>
+    <div class="spotify-now">
+      <img id="spcover" class="sp-cover" src="" alt="Album artwork">
+      <div class="sp-info">
+        <div class="sp-live"><span class="sp-live-dot"></span><span id="spstatus">NOT LISTENING</span></div>
+        <div class="sp-title" id="sptitle">Nothing playing right now</div>
+        <div class="sp-artist" id="spartist">When you play something on Spotify, it'll show up here.</div>
+        <div class="sp-progress"><span id="spelapsed">0:00</span><div class="sp-track"><i id="spfill"></i></div><span id="spduration">0:00</span></div>
+        <a class="sp-open" id="spopen" href="https://open.spotify.com/" target="_blank" rel="noopener">Open Spotify <span aria-hidden="true">↗</span></a>
       </div>
     </div>
   </section>
@@ -397,6 +430,39 @@
     } else cust.hidden = true;
 
     tickers = []; const box = $("acts"); box.innerHTML = "";
+    const sp = d.listening_to_spotify && d.spotify ? d.spotify : null;
+    const spCard = $("spotifycard");
+    if(sp){
+      spCard.classList.add("is-playing");
+      $("spcover").src = sp.album_art_url || BOOK;
+      $("spcover").onerror = () => { $("spcover").src = BOOK; };
+      $("spcover").style.visibility = "visible";
+      $("spstatus").textContent = "LISTENING ON SPOTIFY";
+      $("sptitle").textContent = sp.song || "Unknown track";
+      $("spartist").textContent = [sp.artist && sp.artist.replace(/;/g, ", "), sp.album].filter(Boolean).join(" · ") || "Spotify";
+      $("spopen").href = sp.track_id ? "https://open.spotify.com/track/" + encodeURIComponent(sp.track_id) : "https://open.spotify.com/";
+      const start = sp.timestamps && sp.timestamps.start, end = sp.timestamps && sp.timestamps.end;
+      if(start && end && end > start){
+        const duration = end - start;
+        tickers.push(() => {
+          const elapsed = Math.max(0, Math.min(duration, Date.now() - start));
+          $("spfill").style.width = (elapsed / duration * 100) + "%";
+          $("spelapsed").textContent = fmt(elapsed);
+          $("spduration").textContent = fmt(duration);
+        });
+      } else {
+        $("spfill").style.width = "0%"; $("spelapsed").textContent = "0:00"; $("spduration").textContent = "—";
+      }
+    } else {
+      spCard.classList.remove("is-playing");
+      $("spcover").removeAttribute("src");
+      $("spstatus").textContent = "NOT LISTENING";
+      $("sptitle").textContent = "Nothing playing right now";
+      $("spartist").textContent = "When you play something on Spotify, it'll show up here.";
+      $("spfill").style.width = "0%"; $("spelapsed").textContent = "0:00"; $("spduration").textContent = "0:00";
+      $("spopen").href = "https://open.spotify.com/";
+    }
+
     if(d.listening_to_spotify && d.spotify){
       const s = d.spotify, x = row(s.album_art_url, "Listening to Spotify", s.song, "by " + s.artist.replace(/;/g, ","), "spotify");
       const bar = el("div","bar"), fill = el("i"); bar.appendChild(fill); x.t.appendChild(bar);
