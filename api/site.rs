@@ -134,8 +134,7 @@ fn avatar_url(user: Option<&Value>) -> Option<String> {
         return None;
     }
     let extension = if avatar.starts_with("a_") { "gif" } else { "png" };
-    Some(format!("https://cdn.discordapp.com/avatars/{}/{}/{}.{}?size=256", id, avatar, "avatar", extension)
-        .replace("/avatar.", "."))
+    Some(format!("https://cdn.discordapp.com/avatars/{}/{}.{}?size=256", id, avatar, extension))
 }
 
 fn escape_html(input: &str) -> String {
