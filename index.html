@@ -181,6 +181,24 @@
 
   @media(max-width:520px){.top{flex-wrap:wrap}.clock{text-align:left;width:100%}.who h1{font-size:24px}.card{border-radius:30px;padding:22px}}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  @media(max-width:700px){
+    body{background-attachment:scroll}
+    .glass{-webkit-backdrop-filter:blur(5px) saturate(1.35) brightness(.94);backdrop-filter:blur(5px) saturate(1.35) brightness(.94)}
+    .glass::after{mix-blend-mode:normal;opacity:.65}
+    .card{animation:none}
+    .tag::before{animation:none}
+    .proj,.tile,nav a,.mctl button{transition:none}
+  }
+  @media(hover:none), (pointer:coarse){
+    .glass::after{background:none}
+    .proj:hover,.tile:hover,nav a:hover,.mctl button:hover{transform:none}
+    nav a::after{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){
+    #snow{display:none}
+    .glass::after{display:none}
+  }
 </style>
 </head>
 <body>
@@ -426,7 +444,7 @@
     ws.onerror = () => ws.close();
   }
 
-  let yt = null, ytReady = false, seeking = false;
+  let yt = null, ytReady = false, seeking = false, ytLoadPromise = null, playRequested = false;
   const PLAY = "M7 4l13 8-13 8z", PAUSE = "M6 4h4v16H6zM14 4h4v16h-4z";
   const setPlaying = p => $("ppp").setAttribute("d", p ? PAUSE : PLAY);
   const clean = s => (s || "").replace(/ - Topic$/, "");
@@ -446,13 +464,14 @@
     }catch(e){}
   }
   function loadYT(){
-    return new Promise(res => {
+    if(ytLoadPromise) return ytLoadPromise;
+    ytLoadPromise = new Promise(res => {
       window.onYouTubeIframeAPIReady = () => {
         yt = new YT.Player("ytholder", {
           width: "200", height: "200", videoId: VID,
           playerVars: Object.assign({autoplay:0, controls:0, loop:1, playlist:VID, playsinline:1, disablekb:1, rel:0, modestbranding:1, enablejsapi:1}, location.protocol.startsWith("http") ? {origin: location.origin} : {}),
           events: {
-            onReady: () => { ytReady = true; yt.setVolume(+$("mvol").value); fromPlayer(); res(true); },
+            onReady: () => { ytReady = true; yt.setVolume(+$("mvol").value); fromPlayer(); if(playRequested) yt.playVideo(); res(true); },
             onStateChange: e => {
               if(e.data === 1){ setPlaying(true); fromPlayer(); }
               else if(e.data === 2 || e.data === 5) setPlaying(false);
@@ -462,10 +481,15 @@
           }
         });
       };
-      const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = () => res(false); document.head.appendChild(s);
+      const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.async = true; s.onerror = () => res(false); document.head.appendChild(s);
     });
+    return ytLoadPromise;
   }
-  $("pp").onclick = () => { if(!ytReady) return; yt.getPlayerState() === 1 ? yt.pauseVideo() : yt.playVideo(); };
+  $("pp").onclick = () => {
+    if(ytReady){ yt.getPlayerState() === 1 ? yt.pauseVideo() : yt.playVideo(); return; }
+    playRequested = true;
+    loadYT().then(ok => { if(!ok) playRequested = false; });
+  };
   $("mvol").oninput = e => { if(ytReady){ yt.setVolume(+e.target.value); yt.unMute(); } };
   $("mseek").oninput = () => { seeking = true; };
   $("mseek").onchange = e => { if(ytReady){ yt.seekTo(yt.getDuration() * (+e.target.value / 1000), true); } seeking = false; };
@@ -478,19 +502,33 @@
     }catch(e){}
   }, 500);
 
-  rest(); ghGraph(); weather(); views(); connect(); meta(); loadYT();
+  rest(); ghGraph(); weather(); views(); connect(); meta();
 
-  const cv = $("snow"), cx = cv.getContext("2d");
-  let W, H, flakes = [];
+  const cv = $("snow"), cx = cv.getContext("2d", {alpha:true});
+  let W, H, flakes = [], lastFrame = 0;
+  const mobile = matchMedia("(pointer:coarse)").matches || innerWidth <= 700;
+  const reduced = matchMedia("(prefers-reduced-motion:reduce)").matches;
   const size = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; };
-  size(); addEventListener("resize", size);
-  const mk = top => ({x:Math.random()*W, y: top ? -10 : Math.random()*H, r:Math.random()*2.2+.6, v:Math.random()*.9+.35, d:Math.random()*Math.PI*2});
-  for(let i=0;i<Math.min(140, Math.floor(innerWidth/9));i++) flakes.push(mk(false));
-  (function loop(t){
-    cx.clearRect(0,0,W,H); cx.fillStyle = "rgba(255,255,255,.8)";
-    for(const f of flakes){ f.y += f.v; f.x += Math.sin(t/1500 + f.d) * .35; if(f.y > H + 5) Object.assign(f, mk(true)); cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.2832); cx.fill(); }
+  size(); addEventListener("resize", size, {passive:true});
+  const mk = top => ({x:Math.random()*W, y:top ? -10 : Math.random()*H, r:Math.random()*1.8+.5, v:Math.random()*.7+.3, d:Math.random()*Math.PI*2});
+  if(!reduced){
+    const count = mobile ? 22 : Math.min(90, Math.floor(innerWidth/12));
+    for(let i=0;i<count;i++) flakes.push(mk(false));
+    const loop = t => {
+      requestAnimationFrame(loop);
+      if(document.hidden || t-lastFrame < 33) return;
+      lastFrame = t;
+      cx.clearRect(0,0,W,H);
+      cx.fillStyle = "rgba(255,255,255,.8)";
+      for(const f of flakes){
+        f.y += f.v; f.x += Math.sin(t/1800 + f.d) * .25;
+        if(f.y > H+5) Object.assign(f,mk(true));
+        cx.beginPath(); cx.arc(f.x,f.y,f.r,0,6.2832); cx.fill();
+      }
+    };
     requestAnimationFrame(loop);
-  })(0);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)lastFrame=0;},{passive:true});
+  } else cv.hidden=true;
 })();
 </script>
 <script>
@@ -505,7 +543,7 @@
       el.style.setProperty("--my", (e.clientY - r.top) + "px");
     });
   });
-  if(!chromium) return;
+  if(!chromium || matchMedia("(pointer:coarse)").matches || innerWidth <= 700) return;
 
   function sdf(px, py, hw, hh, r){
     const qx = Math.abs(px) - (hw - r), qy = Math.abs(py) - (hh - r);
