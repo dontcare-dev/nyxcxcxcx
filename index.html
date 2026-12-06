@@ -186,13 +186,9 @@
     body{background-attachment:scroll}
     .glass{-webkit-backdrop-filter:blur(5px) saturate(1.35) brightness(.94);backdrop-filter:blur(5px) saturate(1.35) brightness(.94)}
     .glass::after{mix-blend-mode:normal;opacity:.65}
-    .card{animation:none}
-    .tag::before{animation:none}
-    .proj,.tile,nav a,.mctl button{transition:none}
   }
   @media(hover:none), (pointer:coarse){
     .glass::after{background:none}
-    .proj:hover,.tile:hover,nav a:hover,.mctl button:hover{transform:none}
     nav a::after{display:none}
   }
   @media(prefers-reduced-motion:reduce){
