@@ -1,9 +1,9 @@
-# Deathy — portfolio
+# nyx. — Portfolio
 
-A static portfolio site for GitHub Pages.
+A Rust-powered personal portfolio for Vercel.
 
-- Entry point: `index.html`
-- Presence widget: Lanyard API for Discord user `1429093326505640016`
-- Deployment: GitHub Actions workflow in `.github/workflows/pages.yml`
+- Rust serverless function serves the page.
+- Discord presence uses Lanyard for user ID `1429093326505640016`.
+- Enhanced artwork is embedded as a base64 data URI.
 
-The site is intentionally static; no Rust server or build step is required.
+Connect this repository to the existing Vercel project and deploy from `main`.

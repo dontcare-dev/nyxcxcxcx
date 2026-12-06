@@ -1,0 +1,16 @@
+[package]
+name = "nyxcxcxcx-portfolio"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+vercel_runtime = "2"
+
+[[bin]]
+name = "site"
+path = "api/index.rs"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
