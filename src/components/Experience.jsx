@@ -17,11 +17,16 @@ function PointerSway({ disabled, children }) {
   return <group ref={root}>{children}</group>;
 }
 
-function CameraRig({ controls, focused, isMobile }) {
+function CameraRig({ controls, focused, isMobile, resetKey }) {
   const { camera } = useThree();
   const destination = useRef(new THREE.Vector3());
   const target = useRef(new THREE.Vector3());
+  const animating = useRef(true);
+  useEffect(() => {
+    animating.current = true;
+  }, [focused, isMobile, resetKey]);
   useFrame((_, delta) => {
+    if (!animating.current) return;
     const deskPosition = isMobile ? [0.1, 3.65, 11.6] : [0.1, 3.45, 9.9];
     const screenPosition = isMobile ? [-1.55, 2.86, 5.3] : [-1.55, 2.82, 2.95];
     destination.current.set(...(focused ? screenPosition : deskPosition));
@@ -31,8 +36,15 @@ function CameraRig({ controls, focused, isMobile }) {
     if (controls.current) {
       controls.current.target.lerp(target.current, easing);
       controls.current.update();
+      if (camera.position.distanceTo(destination.current) < 0.015 && controls.current.target.distanceTo(target.current) < 0.015) {
+        camera.position.copy(destination.current);
+        controls.current.target.copy(target.current);
+        controls.current.update();
+        animating.current = false;
+      }
     } else {
       camera.lookAt(target.current);
+      if (camera.position.distanceTo(destination.current) < 0.015) animating.current = false;
     }
   });
   return null;
@@ -112,15 +124,15 @@ function Laptop({ pcOn, onPower, discord, browserState, quality, reducedMotion, 
       <RoundedBox args={[2.4, 0.028, 1.47]} radius={0.05} smoothness={6} position={[0, 2.058, 0]}>
         <meshStandardMaterial color="#6a6d74" metalness={0.72} roughness={0.38} />
       </RoundedBox>
-      <mesh position={[0, 2.078, 0.06]}>
+      <mesh position={[0, 2.046, 0.06]}>
         <boxGeometry args={[2.25, 0.008, 0.9]} />
         <meshStandardMaterial color="#22252b" roughness={0.64} metalness={0.24} />
       </mesh>
       <Keyboard onKeyboard={onKeyboard} />
-      <RoundedBox args={[0.66, 0.012, 0.34]} radius={0.025} smoothness={5} position={[0, 2.075, 0.52]}>
+      <RoundedBox args={[0.66, 0.012, 0.34]} radius={0.025} smoothness={5} position={[0, 2.056, 0.52]}>
         <meshStandardMaterial color="#a4a7ad" metalness={0.56} roughness={0.33} />
       </RoundedBox>
-      <RoundedBox args={[0.48, 0.008, 0.012]} radius={0.004} smoothness={3} position={[0, 2.075, 0.69]}>
+      <RoundedBox args={[0.48, 0.008, 0.012]} radius={0.004} smoothness={3} position={[0, 2.056, 0.69]}>
         <meshBasicMaterial color="#c7c7ca" />
       </RoundedBox>
       <mesh position={[1.02, 2.063, 0.66]} rotation={[Math.PI / 2, 0, 0]} onClick={event => { event.stopPropagation(); onPower(); }} onPointerOver={() => document.body.style.cursor = 'pointer'} onPointerOut={() => document.body.style.cursor = 'auto'}>
@@ -221,7 +233,7 @@ export default function Experience(props) {
         <RoomInteraction onFocus={() => onFocusMode(true)} />
       </PointerSway>
       {shadows && <ContactShadows position={[0, 0.012, 0]} opacity={0.22} scale={12} blur={3} far={4.2} resolution={256} />}
-      <CameraRig controls={controls} focused={focusMode} isMobile={isMobile} />
+      <CameraRig controls={controls} focused={focusMode} isMobile={isMobile} resetKey={cameraReset} />
       <OrbitControls
         ref={controls}
         makeDefault
