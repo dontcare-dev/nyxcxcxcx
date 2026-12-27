@@ -241,12 +241,30 @@ function TerminalApp({ onOpen }) {
 }
 
 function SystemApp({ browserState, quality }) {
+  const [weather, setWeather] = useState('loading');
+  useEffect(() => {
+    let active = true;
+    const conditions = { 0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Overcast', 45: 'Fog', 48: 'Fog', 51: 'Drizzle', 53: 'Drizzle', 55: 'Drizzle', 61: 'Rain', 63: 'Rain', 65: 'Heavy rain', 80: 'Showers', 81: 'Showers', 82: 'Heavy showers', 95: 'Thunderstorm', 96: 'Thunderstorm', 99: 'Thunderstorm' };
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=28.6139&longitude=77.2090&current=temperature_2m,weather_code', { cache: 'no-store' })
+      .then(response => {
+        if (!response.ok) throw new Error('Weather unavailable');
+        return response.json();
+      })
+      .then(payload => {
+        if (!active || !payload.current) return;
+        const current = payload.current;
+        setWeather(Math.round(current.temperature_2m) + '°C · ' + (conditions[current.weather_code] || 'Cloudy'));
+      })
+      .catch(() => active && setWeather('unavailable'));
+    return () => { active = false; };
+  }, []);
   const rows = [
     ['Environment', 'WebGL · React · Three.js'],
     ['Rendering', quality + ' quality'],
     ['Viewport', window.innerWidth + ' × ' + window.innerHeight],
     ['CPU threads', navigator.hardwareConcurrency ? String(navigator.hardwareConcurrency) : 'not reported'],
     ['Device memory', navigator.deviceMemory ? navigator.deviceMemory + ' GB' : 'not reported'],
+    ['Weather · Delhi', weather],
     ['Connection', navigator.onLine ? 'online' : 'offline'],
     ['Browser check', browserState.webdriver || browserState.nested ? 'restricted context detected' : 'passed']
   ];
