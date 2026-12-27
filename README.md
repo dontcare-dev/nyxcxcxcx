@@ -1,10 +1,10 @@
 # Nyxieepieee · Meowmeow
 
-An interactive portfolio built around a real-time Three.js desk scene. The desk is the entry point; the laptop screen contains the app-based portfolio desktop.
+An interactive Three.js desk with the portfolio OS running as a live HTML interface inside the laptop display.
 
 ## Run locally
 
-Requirements: Node.js 20.19+ or 22.12+.
+Requires Node.js 20.19+ or 22.12+.
 
 ```bash
 npm install
@@ -18,32 +18,31 @@ npm run build
 npm run preview
 ```
 
-Vite writes the production site to `dist/`.
+Vite writes the site to `dist/`. Vercel uses the Vite preset, `npm run build`, and `dist` as the output directory. No API keys are needed.
 
-## Deploy
+## Scene
 
-The project is configured for Vercel. Use the Vite framework preset, `npm run build` as the build command, and `dist` as the output directory. No project-specific API keys or environment variables are required.
+The desk is based on the uploaded room photos: two pale floating shelves, grey wall panels, a light marble floor, hanging cables and the white-framed teal chair. It contains an open brushed-aluminium laptop with a detailed keyboard, touchpad, hinge, webcam, speaker grilles, side ports and a working power button. The mouse is modelled after the Logitech M196 and sits on a black/grey stitched Phantom Pro-style pad. A small RGB orb remains as the colour-cycling desk lamp. No insect racket is included.
 
-## Desk interactions
+## Controls
 
-- Drag the 3D view to look around; pinch or scroll to zoom.
-- Select **Open laptop** to bring the laptop screen into focus. Use **Desk view** to return to the full room.
-- The laptop's power button and the power control turn the computer on and off.
-- The circular RGB insect-racket lamp and the small glass orb are clickable and switchable.
-- Click the yellow plush, penguin, mouse, keyboard, or chair for small reactions.
-- The laptop desktop has About, Projects, Skills, Contact, Music, Discord, Terminal and System apps.
-- App windows can be focused, dragged, resized, minimized, maximized and closed. Desktop icons open apps with a tap.
+- Drag to orbit; pinch or scroll to zoom.
+- Choose **Open laptop** to focus the screen and **Desk view** to return to the room.
+- The laptop's physical power button, the global power control and the screen wake control toggle the computer.
+- Click the RGB orb or lamp control to switch it on/off. Its colour cycles while powered.
+- Click the M196 mouse, keyboard, chair, yellow plush or penguin for small reactions.
+- The laptop desktop opens About by default. Its windows can be dragged, resized, minimized, maximized and closed.
 
-## Preserved integrations
+## Integrations
 
-- Discord presence and Spotify metadata come from the existing Lanyard user integration.
-- Music retains the YouTube video reference from the previous portfolio.
-- The About app includes the GitHub contributions graph.
-- System retains the Delhi weather display from the original portfolio.
-- Project links, profile destinations and the existing Discord account are stored in `src/data/portfolio.js`.
+- Discord Lanyard presence and Spotify metadata/progress.
+- Existing YouTube Music video reference.
+- GitHub contribution graph.
+- Delhi weather in System.
+- Existing social and project links in `src/data/portfolio.js`.
 
-Live integrations need an internet connection. Their failure does not block the rest of the desktop.
+Integrations need an internet connection but do not block the rest of the site.
 
 ## Performance
 
-The 3D experience is lazy-loaded. Auto quality uses the device class, memory hint and processor thread count. Low quality reduces pixel ratio and omits contact shadows. Rendering pauses while the tab is hidden, and reduced-motion preferences limit idle movement. A non-WebGL fallback remains available.
+The 3D environment is lazy-loaded. Auto quality uses device class, memory and processor hints. Low quality reduces pixel ratio and removes contact shadows. Rendering pauses when the tab is hidden, reduced-motion preferences limit ambient motion, and a non-WebGL fallback is available.

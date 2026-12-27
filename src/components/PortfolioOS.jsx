@@ -296,7 +296,7 @@ function WindowFrame({ item, workspaceRef, onFocus, onClose, onMinimize, onMaxim
     onFocus(item.id);
     const rect = workspaceRef.current.getBoundingClientRect();
     const factorX = 1024 / Math.max(1, rect.width);
-    const factorY = 640 / Math.max(1, rect.height);
+    const factorY = 660 / Math.max(1, rect.height);
     if (type === 'move') drag.current = { x: event.clientX, y: event.clientY, left: item.x, top: item.y, factorX, factorY };
     else resize.current = { x: event.clientX, y: event.clientY, width: item.w, height: item.h, factorX, factorY };
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -339,8 +339,8 @@ function WindowFrame({ item, workspaceRef, onFocus, onClose, onMinimize, onMaxim
 
 export default function PortfolioOS({ discord, browserState, quality, onPower }) {
   const workspaceRef = useRef(null);
-  const [windows, setWindows] = useState([]);
-  const [front, setFront] = useState(1);
+  const [windows, setWindows] = useState([{ id: 'about', x: 158, y: 64, w: 680, h: 470, minimized: false, maximized: false, z: 2 }]);
+  const [front, setFront] = useState(2);
   const [online, setOnline] = useState(navigator.onLine);
   const [showLauncher, setShowLauncher] = useState(false);
   const openApp = id => {
