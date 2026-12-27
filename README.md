@@ -18,7 +18,7 @@ npm run build
 npm run preview
 ```
 
-Vite writes the production site to `dist/`.
+Vite writes the production site to `dist/`. GitHub Actions runs the same production build on branch pushes.
 
 ## Deployment
 
