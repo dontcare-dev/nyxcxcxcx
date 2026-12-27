@@ -7,6 +7,7 @@ on:
       - 3d-desktop-environment
       - desk-rebuild-v2
       - desk-rebuild-v3
+      - laptop-opening-v1
   pull_request:
     branches:
       - main
