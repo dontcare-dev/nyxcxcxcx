@@ -17,7 +17,8 @@
     "lucide-react": "1.96.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "three": "0.188.0"
+    "three": "0.188.0",
+    "simple-icons": "16.42.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "6.3.1",

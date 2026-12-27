@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity, ArrowUpRight, BatteryCharging, Bluetooth, Check, ChevronDown, Circle,
-  Code2, Command, Cpu, ExternalLink, FileText, Folder, Github, Globe, Headphones,
-  Instagram, LayoutGrid, Lightbulb, Mail, Maximize2, Menu, Minus, Monitor, Music2,
+  Code2, Command, Cpu, ExternalLink, FileText, Folder, Globe, Headphones,
+  LayoutGrid, Lightbulb, Mail, Maximize2, Menu, Minus, Monitor, Music2,
   Power, Search, Send, Settings2, Terminal as TerminalIcon, UserRound, Wifi, X
 } from 'lucide-react';
+import { siDiscord, siGithub, siInstagram } from 'simple-icons';
 import { apps, profile, projects, skills } from '../data/portfolio.js';
 
 const iconMap = {
@@ -21,6 +22,10 @@ const iconMap = {
 function AppIcon({ id, size = 18 }) {
   const Icon = iconMap[id] || Monitor;
   return <Icon size={size} strokeWidth={1.7} />;
+}
+
+function BrandIcon({ icon, size = 16 }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d={icon.path} /></svg>;
 }
 
 function Clock() {
@@ -99,9 +104,9 @@ function AboutApp({ discord }) {
       <p className="about-copy">{profile.description}</p>
       <div className="about-meta"><span><i />{discord.status || 'offline'}</span><span>github · dontcare-dev</span></div>
       <div className="about-links">
-        <a href={profile.github} target="_blank" rel="noreferrer"><Github size={15} /> GitHub <ArrowUpRight size={13} /></a>
-        <a href={profile.instagram} target="_blank" rel="noreferrer"><Instagram size={15} /> Instagram <ArrowUpRight size={13} /></a>
-        <a href={profile.discord} target="_blank" rel="noreferrer"><Activity size={15} /> Discord <ArrowUpRight size={13} /></a>
+        <a href={profile.github} target="_blank" rel="noreferrer"><BrandIcon icon={siGithub} size={15} /> GitHub <ArrowUpRight size={13} /></a>
+        <a href={profile.instagram} target="_blank" rel="noreferrer"><BrandIcon icon={siInstagram} size={15} /> Instagram <ArrowUpRight size={13} /></a>
+        <a href={profile.discord} target="_blank" rel="noreferrer"><BrandIcon icon={siDiscord} size={15} /> Discord <ArrowUpRight size={13} /></a>
       </div>
       <ContributionGraph />
     </div>
@@ -137,15 +142,14 @@ function SkillsApp() {
 
 function ContactApp() {
   const items = [
-    { label: 'GitHub', handle: '@dontcare-dev', href: profile.github, icon: Github },
-    { label: 'Instagram', handle: '@deathyyyyynya', href: profile.instagram, icon: Instagram },
-    { label: 'Discord', handle: '1429093326505640016', href: profile.discord, icon: Activity }
+    { label: 'GitHub', handle: '@dontcare-dev', href: profile.github, icon: siGithub },
+    { label: 'Instagram', handle: '@deathyyyyynya', href: profile.instagram, icon: siInstagram },
+    { label: 'Discord', handle: '1429093326505640016', href: profile.discord, icon: siDiscord }
   ];
   return (
     <div className="contact-content">
       {items.map(item => {
-        const Icon = item.icon;
-        return <a className="contact-row" key={item.label} href={item.href} target="_blank" rel="noreferrer"><Icon size={18} /><span><b>{item.label}</b><small>{item.handle}</small></span><ArrowUpRight size={15} /></a>;
+        return <a className="contact-row" key={item.label} href={item.href} target="_blank" rel="noreferrer"><BrandIcon icon={item.icon} size={18} /><span><b>{item.label}</b><small>{item.handle}</small></span><ArrowUpRight size={15} /></a>;
       })}
       <a className="contact-mail" href={profile.github} target="_blank" rel="noreferrer"><Send size={14} /> Open GitHub profile</a>
     </div>
