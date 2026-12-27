@@ -1,172 +1,206 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { ContactShadows, Html, OrbitControls, RoundedBox } from '@react-three/drei';
+import { ContactShadows, Environment, Html, OrbitControls, RoundedBox } from '@react-three/drei';
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import PortfolioOS from './PortfolioOS.jsx';
 import { DeskScene } from './DeskScene.jsx';
 import { Mascots } from './Mascots.jsx';
 
-function PointerTilt({ reducedMotion }) {
-  const group = useRef();
+function PointerSway({ disabled, children }) {
+  const root = useRef();
   const { pointer } = useThree();
   useFrame(() => {
-    if (!group.current || reducedMotion) return;
-    group.current.rotation.y += (pointer.x * 0.025 - group.current.rotation.y) * 0.025;
-    group.current.rotation.x += (-pointer.y * 0.012 - group.current.rotation.x) * 0.025;
+    if (!root.current || disabled) return;
+    root.current.rotation.y += (pointer.x * 0.018 - root.current.rotation.y) * 0.018;
+    root.current.rotation.x += (-pointer.y * 0.008 - root.current.rotation.x) * 0.018;
+  });
+  return <group ref={root}>{children}</group>;
+}
+
+function CameraRig({ controls, focused, isMobile, resetKey }) {
+  const { camera } = useThree();
+  const destination = useRef(new THREE.Vector3());
+  const target = useRef(new THREE.Vector3());
+  const animating = useRef(true);
+  useEffect(() => {
+    animating.current = true;
+  }, [focused, isMobile, resetKey]);
+  useFrame((_, delta) => {
+    if (!animating.current) return;
+    const deskPosition = isMobile ? [0.1, 3.65, 11.6] : [0.1, 3.45, 9.9];
+    const screenPosition = isMobile ? [-1.55, 2.86, 5.3] : [-1.55, 2.82, 2.95];
+    destination.current.set(...(focused ? screenPosition : deskPosition));
+    target.current.set(...(focused ? [-1.55, 2.78, -0.62] : [0, 2.25, -0.05]));
+    const easing = 1 - Math.exp(-delta * 3.3);
+    camera.position.lerp(destination.current, easing);
+    if (controls.current) {
+      controls.current.target.lerp(target.current, easing);
+      controls.current.update();
+      if (camera.position.distanceTo(destination.current) < 0.015 && controls.current.target.distanceTo(target.current) < 0.015) {
+        camera.position.copy(destination.current);
+        controls.current.target.copy(target.current);
+        controls.current.update();
+        animating.current = false;
+      }
+    } else {
+      camera.lookAt(target.current);
+      if (camera.position.distanceTo(destination.current) < 0.015) animating.current = false;
+    }
   });
   return null;
 }
 
-function KeyboardKeys() {
-  const ref = useRef();
-  const entries = useMemo(() => {
-    const values = [];
-    for (let row = 0; row < 5; row++) {
-      const count = row === 4 ? 11 : 14;
-      for (let col = 0; col < count; col++) {
-        values.push([((col - (count - 1) / 2) * 0.167) + (row === 4 ? 0.13 : 0), 1.044, 0.02 + row * 0.19]);
+function Keyboard({ onKeyboard }) {
+  const mesh = useRef();
+  const positions = useMemo(() => {
+    const keys = [];
+    const rows = [14, 14, 13, 12, 8];
+    rows.forEach((count, row) => {
+      for (let column = 0; column < count; column++) {
+        const gap = 0.137;
+        const width = row === 4 && column === 3 ? 0.42 : 0.115;
+        const x = (column - (count - 1) / 2) * gap;
+        const z = -0.37 + row * 0.17;
+        keys.push({ x, z, width });
       }
-    }
-    return values;
+    });
+    return keys;
   }, []);
   const geometry = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
-  const material = useMemo(() => new THREE.MeshStandardMaterial({ color: '#272a30', metalness: 0.24, roughness: 0.48 }), []);
+  const material = useMemo(() => new THREE.MeshStandardMaterial({ color: '#25272c', roughness: 0.44, metalness: 0.18 }), []);
   useEffect(() => {
-    if (!ref.current) return;
-    const helper = new THREE.Object3D();
-    entries.forEach((position, index) => {
-      helper.position.set(...position);
-      helper.scale.set(0.135, 0.025, 0.145);
-      helper.updateMatrix();
-      ref.current.setMatrixAt(index, helper.matrix);
+    if (!mesh.current) return;
+    const dummy = new THREE.Object3D();
+    positions.forEach((item, index) => {
+      dummy.position.set(item.x, 2.055, item.z);
+      dummy.scale.set(item.width, 0.025, 0.12);
+      dummy.updateMatrix();
+      mesh.current.setMatrixAt(index, dummy.matrix);
     });
-    ref.current.instanceMatrix.needsUpdate = true;
-  }, [entries]);
-  return <instancedMesh ref={ref} args={[geometry, material, entries.length]} />;
+    mesh.current.instanceMatrix.needsUpdate = true;
+  }, [positions]);
+  return <instancedMesh ref={mesh} args={[geometry, material, positions.length]} onClick={event => { event.stopPropagation(); onKeyboard?.(); }} onPointerOver={() => document.body.style.cursor = 'pointer'} onPointerOut={() => document.body.style.cursor = 'auto'} />;
 }
 
-function LaptopDisplay({ pcOn, onPower, discord, browserState, quality, reducedMotion }) {
+function LaptopScreen({ pcOn, onPower, discord, browserState, quality, reducedMotion }) {
   return (
     <group>
-      <RoundedBox args={[2.72, 1.82, 0.105]} radius={0.085} smoothness={4} position={[0, 1.72, -0.73]}>
-        <meshStandardMaterial color="#17191e" metalness={0.76} roughness={0.28} />
+      <RoundedBox args={[2.34, 1.57, 0.095]} radius={0.07} smoothness={6} position={[0, 2.83, -0.58]}>
+        <meshStandardMaterial color="#17191d" metalness={0.78} roughness={0.25} />
       </RoundedBox>
-      <RoundedBox args={[2.56, 1.66, 0.022]} radius={0.045} smoothness={4} position={[0, 1.73, -0.666]}>
-        <meshBasicMaterial color="#050609" />
+      <RoundedBox args={[2.22, 1.45, 0.022]} radius={0.035} smoothness={5} position={[0, 2.83, -0.523]}>
+        <meshBasicMaterial color="#030406" />
       </RoundedBox>
-      <mesh position={[0, 1.73, -0.648]}>
-        <planeGeometry args={[2.51, 1.61]} />
-        <meshBasicMaterial color="#09090e" />
+      <mesh position={[0, 2.83, -0.507]}>
+        <planeGeometry args={[2.18, 1.405]} />
+        <meshBasicMaterial color="#08090d" />
       </mesh>
-      <Html transform center position={[0, 1.73, -0.645]} scale={0.00243} zIndexRange={[20, 0]} style={{ width: '1024px', height: '640px', pointerEvents: pcOn ? 'auto' : 'none' }}>
+      <Html transform center position={[0, 2.83, -0.5]} scale={0.00213} zIndexRange={[20, 0]} style={{ width: '1024px', height: '660px', pointerEvents: 'auto' }}>
         <div className="screen-html">
           {pcOn ? (
             <PortfolioOS discord={discord} browserState={browserState} quality={quality} onPower={onPower} reducedMotion={reducedMotion} />
           ) : (
-            <div className="screen-off" aria-label="Computer powered off">
+            <div className="screen-off">
               <button className="screen-wake" onClick={onPower} aria-label="Power on computer" />
             </div>
           )}
         </div>
       </Html>
-      <mesh position={[1.17, 0.91, 0.66]} rotation={[Math.PI / 2, 0, 0]} onClick={event => { event.stopPropagation(); onPower(); }} onPointerOver={() => document.body.style.cursor = 'pointer'} onPointerOut={() => document.body.style.cursor = 'auto'}>
-        <cylinderGeometry args={[0.045, 0.045, 0.025, 32]} />
-        <meshStandardMaterial color={pcOn ? '#a98cff' : '#45434e'} emissive={pcOn ? '#8a59e8' : '#000000'} emissiveIntensity={pcOn ? 1.3 : 0.1} metalness={0.55} roughness={0.25} />
-      </mesh>
-      <mesh position={[0, 2.585, -0.665]}>
-        <sphereGeometry args={[0.014, 12, 12]} />
-        <meshBasicMaterial color="#28252f" />
+      <mesh position={[0, 3.565, -0.515]}>
+        <sphereGeometry args={[0.012, 12, 10]} />
+        <meshBasicMaterial color="#343139" />
       </mesh>
     </group>
   );
 }
 
-function Laptop({ pcOn, onPower, discord, browserState, quality, reducedMotion }) {
+function Laptop({ pcOn, onPower, discord, browserState, quality, reducedMotion, onKeyboard }) {
+  const buttonMaterial = useMemo(() => new THREE.MeshStandardMaterial({ color: '#bbb8c0', metalness: 0.78, roughness: 0.24 }), []);
   return (
-    <group>
-      <RoundedBox args={[2.82, 0.14, 1.92]} radius={0.07} smoothness={5} position={[0, 0.94, 0]}>
-        <meshStandardMaterial color="#686b72" metalness={0.82} roughness={0.3} />
+    <group position={[-1.55, 0, 0]}>
+      <RoundedBox args={[2.47, 0.105, 1.55]} radius={0.075} smoothness={7} position={[0, 1.99, 0]}>
+        <meshStandardMaterial color="#92959b" metalness={0.86} roughness={0.32} />
       </RoundedBox>
-      <RoundedBox args={[2.72, 0.025, 1.82]} radius={0.045} smoothness={4} position={[0, 1.025, 0]}>
-        <meshStandardMaterial color="#17191e" metalness={0.56} roughness={0.38} />
+      <RoundedBox args={[2.4, 0.028, 1.47]} radius={0.05} smoothness={6} position={[0, 2.058, 0]}>
+        <meshStandardMaterial color="#6a6d74" metalness={0.72} roughness={0.38} />
       </RoundedBox>
-      <KeyboardKeys />
-      <RoundedBox args={[0.55, 0.012, 0.34]} radius={0.025} smoothness={4} position={[0, 1.047, 0.63]}>
-        <meshStandardMaterial color="#8c8f96" metalness={0.5} roughness={0.42} />
+      <mesh position={[0, 2.046, 0.06]}>
+        <boxGeometry args={[2.25, 0.008, 0.9]} />
+        <meshStandardMaterial color="#22252b" roughness={0.64} metalness={0.24} />
+      </mesh>
+      <Keyboard onKeyboard={onKeyboard} />
+      <RoundedBox args={[0.66, 0.012, 0.34]} radius={0.025} smoothness={5} position={[0, 2.056, 0.52]}>
+        <meshStandardMaterial color="#a4a7ad" metalness={0.56} roughness={0.33} />
       </RoundedBox>
-      <LaptopDisplay pcOn={pcOn} onPower={onPower} discord={discord} browserState={browserState} quality={quality} reducedMotion={reducedMotion} />
-      <mesh position={[0, 1.03, -0.85]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.045, 0.045, 0.04, 32]} />
-        <meshStandardMaterial color="#454950" metalness={0.8} roughness={0.32} />
+      <RoundedBox args={[0.48, 0.008, 0.012]} radius={0.004} smoothness={3} position={[0, 2.056, 0.69]}>
+        <meshBasicMaterial color="#c7c7ca" />
+      </RoundedBox>
+      <mesh position={[1.02, 2.063, 0.66]} rotation={[Math.PI / 2, 0, 0]} onClick={event => { event.stopPropagation(); onPower(); }} onPointerOver={() => document.body.style.cursor = 'pointer'} onPointerOut={() => document.body.style.cursor = 'auto'}>
+        <cylinderGeometry args={[0.042, 0.042, 0.018, 32]} />
+        <primitive object={buttonMaterial} attach="material" />
+      </mesh>
+      <mesh position={[1.02, 2.078, 0.66]}>
+        <ringGeometry args={[0.052, 0.06, 32]} />
+        <meshBasicMaterial color={pcOn ? '#a78ae9' : '#5a5661'} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh position={[0, 2.045, -0.65]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.043, 0.043, 0.07, 32]} />
+        <meshStandardMaterial color="#565860" metalness={0.82} roughness={0.24} />
+      </mesh>
+      <LaptopScreen pcOn={pcOn} onPower={onPower} discord={discord} browserState={browserState} quality={quality} reducedMotion={reducedMotion} />
+      <mesh position={[0.9, 2.67, -0.519]}>
+        <circleGeometry args={[0.048, 32]} />
+        <meshBasicMaterial color="#efedf1" />
+      </mesh>
+      <mesh position={[0.9, 2.67, -0.515]}>
+        <circleGeometry args={[0.036, 28]} />
+        <meshBasicMaterial color="#9b999f" />
+      </mesh>
+      <mesh position={[-1.12, 2.03, 0.76]}>
+        <boxGeometry args={[0.08, 0.008, 0.012]} />
+        <meshBasicMaterial color="#555861" />
       </mesh>
     </group>
   );
 }
 
-function MouseAndPad() {
-  const mouse = useRef();
-  useFrame(state => {
-    if (mouse.current) mouse.current.position.y = 0.89 + Math.sin(state.clock.elapsedTime * 1.2) * 0.0015;
-  });
-  return (
-    <group position={[1.82, 0, 0.28]}>
-      <RoundedBox args={[1.36, 0.035, 1.02]} radius={0.12} smoothness={4} position={[0, 0.845, 0]}>
-        <meshStandardMaterial color="#25252d" roughness={0.9} />
-      </RoundedBox>
-      <mesh ref={mouse} position={[0.1, 0.89, -0.02]} rotation={[-0.08, -0.22, 0]}>
-        <capsuleGeometry args={[0.17, 0.31, 5, 16]} />
-        <meshStandardMaterial color="#e5e3e6" metalness={0.13} roughness={0.35} />
-      </mesh>
-      <mesh position={[0.1, 1.02, -0.04]}>
-        <boxGeometry args={[0.012, 0.015, 0.14]} />
-        <meshStandardMaterial color="#8e8c96" />
-      </mesh>
-    </group>
-  );
-}
-
-function RGBOrb({ on, hue, onClick }) {
-  const glow = useRef();
-  const color = useMemo(() => new THREE.Color().setHSL(hue / 360, 0.84, 0.58), [hue]);
+function LampGlow({ on }) {
+  const ref = useRef();
   useFrame(() => {
-    if (glow.current) glow.current.intensity = on ? 1.25 : 0;
+    if (ref.current) ref.current.intensity = THREE.MathUtils.damp(ref.current.intensity, on ? 1.2 : 0, 4, 1 / 60);
   });
+  return <pointLight ref={ref} position={[2.23, 3.82, 0.18]} color="#a36cff" intensity={on ? 1.2 : 0} distance={3.8} decay={2} />;
+}
+
+function RoomObjects(props) {
   return (
-    <group position={[2.47, 1.05, 0.45]} onClick={event => { event.stopPropagation(); onClick(); }} onPointerOver={() => document.body.style.cursor = 'pointer'} onPointerOut={() => document.body.style.cursor = 'auto'}>
-      <mesh>
-        <sphereGeometry args={[0.16, 36, 28]} />
-        <meshPhysicalMaterial color={on ? color : '#37343d'} roughness={0.12} metalness={0.1} transmission={0.66} thickness={0.7} clearcoat={1} clearcoatRoughness={0.1} />
-      </mesh>
-      <mesh>
-        <sphereGeometry args={[0.09, 24, 20]} />
-        <meshBasicMaterial color={on ? color : '#282630'} />
-      </mesh>
-      <pointLight ref={glow} color={color} intensity={on ? 1.25 : 0} distance={2.3} decay={2} />
-      <mesh position={[0, -0.145, 0]}>
-        <cylinderGeometry args={[0.1, 0.12, 0.045, 32]} />
-        <meshStandardMaterial color="#6f6b76" metalness={0.8} roughness={0.25} />
-      </mesh>
+    <group>
+      <DeskScene {...props} />
+      <Laptop {...props} />
+      <Mascots onMascot={props.onMascot} />
+      <LampGlow on={props.lampOn} />
     </group>
   );
 }
 
-function Room({ pcOn, onPower, lampOn, lampHue, onLamp, discord, browserState, quality, reducedMotion, onMascot, isMobile }) {
+function RoomInteraction({ onFocus }) {
   return (
-    <group>
-      <DeskScene />
-      <Laptop pcOn={pcOn} onPower={onPower} discord={discord} browserState={browserState} quality={quality} reducedMotion={reducedMotion} />
-      <MouseAndPad />
-      <RGBOrb on={lampOn} hue={lampHue} onClick={onLamp} />
-      <Mascots onMascot={onMascot} />
-    </group>
+    <mesh position={[-1.55, 2.83, -0.47]} onDoubleClick={event => { event.stopPropagation(); onFocus(); }} onPointerOver={() => document.body.style.cursor = 'zoom-in'} onPointerOut={() => document.body.style.cursor = 'auto'}>
+      <planeGeometry args={[2.1, 1.32]} />
+      <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+    </mesh>
   );
 }
 
 export default function Experience(props) {
-  const { quality, visible, isMobile, reducedMotion, cameraReset } = props;
-  const dpr = quality === 'high' ? [1, 1.5] : quality === 'medium' ? [0.85, 1.15] : 0.8;
-  const shadows = quality !== 'low';
+  const {
+    quality, visible, isMobile, reducedMotion, cameraReset,
+    focusMode, onFocusMode, pcOn, onPower, lampOn, lampHue, onLamp,
+    orbOn, onOrb, discord, browserState, onMascot, onMouse, onKeyboard
+  } = props;
   const controls = useRef();
+  const dpr = quality === 'high' ? [1, 1.35] : quality === 'medium' ? [0.85, 1.05] : 0.75;
+  const shadows = quality !== 'low';
   useEffect(() => {
     controls.current?.reset();
   }, [cameraReset]);
@@ -176,38 +210,42 @@ export default function Experience(props) {
       shadows={shadows}
       dpr={dpr}
       frameloop={visible ? 'always' : 'never'}
-      camera={{ position: isMobile ? [4.8, 3.7, 9.2] : [4.15, 3.15, 8.4], fov: isMobile ? 42 : 36, near: 0.1, far: 70 }}
-      gl={{ antialias: quality === 'high', alpha: false, powerPreference: 'high-performance', stencil: false, depth: true }}
+      camera={{ position: isMobile ? (focusMode ? [-1.55, 2.86, 5.3] : [0.1, 3.65, 11.6]) : [0.1, 3.45, 9.9], fov: isMobile ? 44 : 39, near: 0.1, far: 60 }}
+      gl={{ antialias: quality !== 'low', alpha: false, powerPreference: 'high-performance', stencil: false, depth: true }}
       onCreated={({ gl, scene }) => {
         gl.outputColorSpace = THREE.SRGBColorSpace;
         gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.03;
-        scene.background = new THREE.Color('#09090d');
+        gl.toneMappingExposure = 1.08;
+        scene.background = new THREE.Color('#19181d');
       }}
     >
-      <color attach="background" args={['#09090d']} />
-      <fog attach="fog" args={['#09090d', 10, 24]} />
-      <ambientLight intensity={0.6} color="#c9c4d5" />
-      <directionalLight position={[-3, 7, 5]} intensity={2.1} color="#e6e1ef" castShadow={shadows} shadow-mapSize-width={quality === 'high' ? 1024 : 512} shadow-mapSize-height={quality === 'high' ? 1024 : 512} />
-      <pointLight position={[-3, 2.8, -1]} intensity={1.2} color="#8759d7" distance={7} />
-      <pointLight position={[3.5, 2.1, 0.8]} intensity={0.65} color="#9b70ec" distance={5} />
-      <group>
-        <PointerTilt reducedMotion={reducedMotion} />
-        <Room {...props} />
-      </group>
-      {shadows && <ContactShadows position={[0, 0.65, 0]} opacity={0.32} scale={10} blur={2.5} far={3.5} resolution={quality === 'high' ? 512 : 256} />}
+      <color attach="background" args={['#19181d']} />
+      <fog attach="fog" args={['#19181d', 13, 28]} />
+      <ambientLight intensity={0.75} color="#edeaf0" />
+      <hemisphereLight args={['#f2eef2', '#5f5961', 0.75]} />
+      <directionalLight position={[-4, 7, 5]} intensity={2.2} color="#fff4ec" castShadow={shadows} shadow-mapSize-width={quality === 'high' ? 1024 : 512} shadow-mapSize-height={quality === 'high' ? 1024 : 512} shadow-camera-left={-8} shadow-camera-right={8} shadow-camera-top={8} shadow-camera-bottom={-5} />
+      <pointLight position={[-2.8, 3.9, 0.3]} intensity={0.55} color="#9272c8" distance={6} />
+      <Suspense fallback={null}>
+        <Environment preset="apartment" environmentIntensity={0.42} />
+      </Suspense>
+      <PointerSway disabled={reducedMotion}>
+        <RoomObjects {...props} />
+        <RoomInteraction onFocus={() => onFocusMode(true)} />
+      </PointerSway>
+      {shadows && <ContactShadows position={[0, 0.012, 0]} opacity={0.22} scale={12} blur={3} far={4.2} resolution={256} />}
+      <CameraRig controls={controls} focused={focusMode} isMobile={isMobile} resetKey={cameraReset} />
       <OrbitControls
         ref={controls}
         makeDefault
-        target={[0, 1.5, 0]}
+        target={[0, 2.25, -0.05]}
         enablePan={false}
         enableDamping
-        dampingFactor={0.08}
-        minDistance={isMobile ? 6.5 : 5.5}
-        maxDistance={isMobile ? 12 : 12.5}
-        minPolarAngle={0.55}
-        maxPolarAngle={1.52}
-        rotateSpeed={0.45}
+        dampingFactor={0.085}
+        minDistance={focusMode ? (isMobile ? 5.2 : 2.85) : (isMobile ? 8.6 : 7.2)}
+        maxDistance={focusMode ? (isMobile ? 7.2 : 5.8) : 14}
+        minPolarAngle={0.72}
+        maxPolarAngle={1.55}
+        rotateSpeed={0.42}
         zoomSpeed={0.55}
       />
     </Canvas>

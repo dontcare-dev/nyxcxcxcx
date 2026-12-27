@@ -1,6 +1,6 @@
 # Nyxieepieee · Meowmeow
 
-A React and Three.js portfolio presented as an interactive 3D desk. The laptop screen contains the portfolio desktop and its draggable app windows.
+An interactive portfolio built around a real-time Three.js desk scene. The desk is the entry point; the laptop screen contains the app-based portfolio desktop.
 
 ## Run locally
 
@@ -11,36 +11,39 @@ npm install
 npm run dev
 ```
 
-Create a production build with:
+Production build:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-Vite writes the production site to `dist/`. GitHub Actions runs the same production build on branch pushes.
+Vite writes the production site to `dist/`.
 
-## Deployment
+## Deploy
 
-The project is configured for Vercel. Import the repository, keep the framework preset on Vite, use `npm run build` as the build command and `dist` as the output directory. No project-specific environment variables or API keys are required.
+The project is configured for Vercel. Use the Vite framework preset, `npm run build` as the build command, and `dist` as the output directory. No project-specific API keys or environment variables are required.
 
-## Integrations
+## Desk interactions
 
-- Discord presence and Spotify track metadata come from the public Lanyard service for the existing Discord user ID.
-- The Music app retains the existing YouTube Music video reference from the previous portfolio.
-- GitHub, Instagram, Discord profile, and project destinations are retained in `src/data/portfolio.js`.
+- Drag the 3D view to look around; pinch or scroll to zoom.
+- Select **Open laptop** to bring the laptop screen into focus. Use **Desk view** to return to the full room.
+- The laptop's power button and the power control turn the computer on and off.
+- The circular RGB insect-racket lamp and the small glass orb are clickable and switchable.
+- Click the yellow plush, penguin, mouse, keyboard, or chair for small reactions.
+- The laptop desktop has About, Projects, Skills, Contact, Music, Discord, Terminal and System apps.
+- App windows can be focused, dragged, resized, minimized, maximized and closed. Desktop icons open apps with a tap.
 
-Lanyard and YouTube require an internet connection. Their absence does not prevent the desktop or the rest of the portfolio from opening.
+## Preserved integrations
 
-## Controls
+- Discord presence and Spotify metadata come from the existing Lanyard user integration.
+- Music retains the YouTube video reference from the previous portfolio.
+- The About app includes the GitHub contributions graph.
+- System retains the Delhi weather display from the original portfolio.
+- Project links, profile destinations and the existing Discord account are stored in `src/data/portfolio.js`.
 
-- Drag the 3D view to orbit around the desk; use pinch/scroll to zoom.
-- Click the laptop power button or the power control to switch the computer on and off.
-- Click the glass orb to toggle the rainbow lamp. Its hue cycles while it is on.
-- Click Pikachu or the penguin plush to hear a short synthesized chirp.
-- Open apps from the desktop or dock. Window title bars drag, corner handles resize, and title-bar controls minimize, maximize, or close.
-- Terminal commands are limited to the portfolio desktop: `help`, `about`, `projects`, `skills`, `contact`, `open <app>`, and `clear`.
+Live integrations need an internet connection. Their failure does not block the rest of the desktop.
 
 ## Performance
 
-The 3D scene is lazy-loaded. Quality can be set to Auto, Low, Medium, or High. Auto uses device class, memory hints, and processor thread hints. Rendering pauses while the tab is hidden, low quality removes contact shadows and reduces pixel ratio, and reduced-motion preferences disable the idle light cycle and parallax. A non-WebGL fallback keeps the portfolio usable.
+The 3D experience is lazy-loaded. Auto quality uses the device class, memory hint and processor thread count. Low quality reduces pixel ratio and omits contact shadows. Rendering pauses while the tab is hidden, and reduced-motion preferences limit idle movement. A non-WebGL fallback remains available.
