@@ -8,6 +8,7 @@ on:
       - desk-rebuild-v2
       - desk-rebuild-v3
       - laptop-opening-v1
+      - laptop-opening-v2
   pull_request:
     branches:
       - main
