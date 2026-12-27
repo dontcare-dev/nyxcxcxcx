@@ -60,7 +60,6 @@ export default function App({ browserState }) {
   const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 760px)').matches);
   const [pcOn, setPcOn] = useState(true);
   const [lampOn, setLampOn] = useState(true);
-  const [orbOn, setOrbOn] = useState(true);
   const [lampHue, setLampHue] = useState(276);
   const [mascotLine, setMascotLine] = useState(null);
   const [visible, setVisible] = useState(!document.hidden);
@@ -114,11 +113,6 @@ export default function App({ browserState }) {
     setLampHue(value => (value + 55) % 360);
   }, []);
 
-  const switchOrb = useCallback(() => {
-    setOrbOn(value => !value);
-    showMessage('Orb', orbOn ? 'lights out' : 'glow time', 1);
-  }, [orbOn, showMessage]);
-
   const fallback = <FallbackDesk pcOn={pcOn} onPower={switchPc} lampOn={lampOn} onLamp={switchLamp} discord={discord} focusMode={focusMode} onFocusMode={setFocusMode} />;
 
   return (
@@ -133,8 +127,6 @@ export default function App({ browserState }) {
                 lampOn={lampOn}
                 lampHue={lampHue}
                 onLamp={switchLamp}
-                orbOn={orbOn}
-                onOrb={switchOrb}
                 discord={discord}
                 browserState={browserState}
                 quality={effectiveQuality}

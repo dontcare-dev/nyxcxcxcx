@@ -42,7 +42,11 @@ a { color: inherit; }
 
 .screen-html { width: 1024px; height: 660px; overflow: hidden; background: #09090e; color: #ece8f2; font-family: 'Space Grotesk', sans-serif; user-select: none; }
 .screen-off { width: 1024px; height: 660px; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 58%, #121019 0%, #050507 65%); }
-.screen-wake { width: 10px; height: 10px; border: 0; border-radius: 50%; background: #9a8bab; box-shadow: 0 0 14px #9876cb; cursor: pointer; }
+.screen-wake { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 13px; min-width: 118px; min-height: 112px; padding: 14px 20px; border: 1px solid rgba(208,190,239,.2); border-radius: 14px; color: #eee8f6; background: rgba(255,255,255,.035); box-shadow: 0 16px 50px rgba(0,0,0,.3), inset 0 1px rgba(255,255,255,.1); cursor: pointer; font: 11px var(--mono); transition: border-color .18s, background .18s, transform .18s; }
+.screen-wake:hover { transform: translateY(-2px); border-color: rgba(190,158,245,.48); background: rgba(160,125,220,.1); }
+.wake-power { position: relative; display: grid; place-items: center; width: 43px; height: 43px; border: 1px solid rgba(198,170,244,.45); border-radius: 50%; color: #c4a6f4; box-shadow: 0 0 28px rgba(161,124,223,.16), inset 0 0 15px rgba(161,124,223,.08); }
+.wake-power i { position: relative; display: block; width: 17px; height: 17px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; }
+.wake-power i::before { content: ''; position: absolute; top: -5px; left: 5px; width: 2px; height: 10px; border-radius: 2px; background: currentColor; }
 .portfolio-os { position: relative; width: 1024px; height: 660px; overflow: hidden; color: #e9e5ee; background: #0c0b11; font-size: 13px; }
 .os-menubar { position: absolute; inset: 0 0 auto; height: 37px; display: flex; justify-content: space-between; align-items: center; padding: 0 19px; border-bottom: 1px solid rgba(255,255,255,.075); background: rgba(15,14,20,.84); backdrop-filter: blur(28px) saturate(170%); z-index: 90; }
 .os-menu-left, .os-menu-right { display: flex; align-items: center; gap: 13px; color: #a7a1af; font-size: 11px; }

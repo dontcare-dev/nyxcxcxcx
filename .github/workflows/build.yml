@@ -6,6 +6,7 @@ on:
       - main
       - 3d-desktop-environment
       - desk-rebuild-v2
+      - desk-rebuild-v3
   pull_request:
     branches:
       - main
