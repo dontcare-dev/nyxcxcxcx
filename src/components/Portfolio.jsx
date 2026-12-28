@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowUpRight, Github, Instagram, Mail, Music2, Power, Radio, Code2, ExternalLink } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Mail, Music2, Power, Radio, Code2, Camera, ExternalLink } from 'lucide-react';
 import { profile, projects, skills } from '../data/portfolio.js';
 
 const nav = [
@@ -80,7 +80,7 @@ export default function Portfolio({ discord, onPowerOff }) {
           {nav.map(([id, label]) => <button key={id} className={active === id ? 'selected' : ''} onClick={() => goTo(id)}>{label}</button>)}
         </nav>
         <div className="header-actions">
-          <a className="header-github" href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={17} /></a>
+          <a className="header-github" href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Code2 size={17} /></a>
           <button className="power-exit" onClick={onPowerOff} aria-label="Power off laptop" title="Power off"><Power size={15} /></button>
           <button className="menu-toggle" onClick={() => setMenuOpen(value => !value)} aria-label="Toggle navigation">{menuOpen ? 'close' : 'menu'}</button>
         </div>
@@ -94,8 +94,8 @@ export default function Portfolio({ discord, onPowerOff }) {
             <p className="hero-tagline">Meowmeow.</p>
             <p className="hero-description">{profile.description}</p>
             <div className="hero-links">
-              <a href={profile.github} target="_blank" rel="noreferrer"><Github size={15} /> GitHub <ArrowUpRight size={14} /></a>
-              <a href={profile.instagram} target="_blank" rel="noreferrer"><Instagram size={15} /> Instagram <ArrowUpRight size={14} /></a>
+              <a href={profile.github} target="_blank" rel="noreferrer"><Code2 size={15} /> GitHub <ArrowUpRight size={14} /></a>
+              <a href={profile.instagram} target="_blank" rel="noreferrer"><Camera size={15} /> Instagram <ArrowUpRight size={14} /></a>
               <a href={profile.discord} target="_blank" rel="noreferrer"><Radio size={15} /> Discord <ArrowUpRight size={14} /></a>
             </div>
             <Presence discord={discord} />
@@ -131,8 +131,8 @@ export default function Portfolio({ discord, onPowerOff }) {
         <section className="content-section contact-section" id="contact">
           <div className="section-heading"><span className="eyebrow">find me elsewhere</span><h2>Contact<span>.</span></h2></div>
           <div className="contact-list">
-            <a href={profile.github} target="_blank" rel="noreferrer"><Github size={17} /><span><b>GitHub</b><small>dontcare-dev</small></span><ExternalLink size={15} /></a>
-            <a href={profile.instagram} target="_blank" rel="noreferrer"><Instagram size={17} /><span><b>Instagram</b><small>deathyyyyynya</small></span><ExternalLink size={15} /></a>
+            <a href={profile.github} target="_blank" rel="noreferrer"><Code2 size={17} /><span><b>GitHub</b><small>dontcare-dev</small></span><ExternalLink size={15} /></a>
+            <a href={profile.instagram} target="_blank" rel="noreferrer"><Camera size={17} /><span><b>Instagram</b><small>deathyyyyynya</small></span><ExternalLink size={15} /></a>
             <a href={profile.discord} target="_blank" rel="noreferrer"><Radio size={17} /><span><b>Discord</b><small>{discord.username || 'Open profile'}</small></span><ExternalLink size={15} /></a>
             <a href="mailto:" onClick={event => event.preventDefault()}><Mail size={17} /><span><b>Direct message</b><small>Use Discord or Instagram</small></span><ArrowUpRight size={15} /></a>
           </div>
