@@ -9,7 +9,6 @@ on:
       - desk-rebuild-v3
       - laptop-opening-v1
       - laptop-opening-v2
-      - power-on-portfolio
   pull_request:
     branches:
       - main
